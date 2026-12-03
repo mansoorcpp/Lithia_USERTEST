@@ -1,0 +1,38 @@
+FROM ubuntu:26.04
+
+# Install base tools, editor, and build dependencies for Rust.
+RUN apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ca-certificates \
+        curl \
+        git \
+        build-essential \
+        vim \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Rust and Cargo.
+ARG RUST_TOOLCHAIN=stable
+ENV PATH="/root/.cargo/bin:${PATH}"
+
+RUN curl -fsSL https://sh.rustup.rs -o /tmp/rustup-init.sh \
+    && sh /tmp/rustup-init.sh -y --no-modify-path \
+        --profile minimal \
+        --default-toolchain "$RUST_TOOLCHAIN" \
+    && rm /tmp/rustup-init.sh
+
+# Clone the GitHub repository during the image build.
+WORKDIR /opt
+RUN git clone https://github.com/mansoorcpp/Lithia_USERTEST.git
+
+# Adjust the directory name if the GitHub repo is named Lithia_User_Test.
+WORKDIR /opt/Lithia_USERTEST/my_lithia_test
+
+# Install rustfmt for the project's active toolchain and build.
+RUN git log -1 --oneline \
+    && vim --version | head -n 1 \
+    && rustup component add rustfmt \
+    && rustc --version \
+    && cargo fmt --version \
+    && cargo build
+
+CMD ["/bin/bash"]
