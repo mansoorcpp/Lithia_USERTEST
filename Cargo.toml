@@ -1,0 +1,9 @@
+[package]
+name = "Lithia_USERTEST"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+lithia-core = "1.0.0-rc.2"
+reqwest = "0.13.5"
+tokio = "1.54.1"
